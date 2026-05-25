@@ -1,0 +1,57 @@
+# VelocePass .htaccess
+# Support: +243976704762
+
+RewriteEngine On
+RewriteBase /velocepass/
+
+# HTTPS redirection
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/velocepass/$1 [R=301,L]
+
+# Réécriture URLs
+RewriteRule ^evenement/([0-9]+)-(.+)$ evenement.php?id=$1&slug=$2 [L,QSA]
+RewriteRule ^billet/([a-f0-9]+)$ ticket.php?code=$1 [L,QSA]
+RewriteRule ^scan/([a-f0-9]+)$ scanner.php?code=$1 [L,QSA]
+
+# Sécurité - Bloquer accès aux fichiers sensibles
+<FilesMatch "\.(ini|log|sql|bak|config)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "(database|config)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protection XSS et clickjacking
+Header set X-Frame-Options "DENY"
+Header set X-XSS-Protection "1; mode=block"
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set Content-Security-Policy "default-src 'self' https:; script-src 'self' 'unsafe-inline' https://unpkg.com https://api.qrserver.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com https:;"
+
+# Compression Gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Cache
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+
+# PHP settings
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+php_value max_execution_time 30
+php_value memory_limit 256M
+
+# Désactiver listing des dossiers
+Options -Indexes

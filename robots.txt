@@ -1,0 +1,19 @@
+# VelocePass Robots.txt
+# Support: +243976704762
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /assets/private/
+Disallow: /*?*
+Disallow: /logout.php
+Disallow: /api_check.php
+
+Sitemap: https://velocepass.com/sitemap.xml
+
+# Délai d'exploration
+Crawl-delay: 5
